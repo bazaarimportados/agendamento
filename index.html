@@ -117,6 +117,11 @@ label.f textarea{min-height:64px;resize:vertical}
 .btn.ghost.done{border-color:var(--ok);color:var(--ok)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn:focus-visible,.tab:focus-visible,.row:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wa{margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wa-h{padding:10px 12px;background:var(--bg);font-size:13px;font-weight:700;letter-spacing:.04em}
+.wa textarea{display:block;width:100%;min-height:190px;border:0;padding:12px;background:var(--surface);font-size:14px;line-height:1.5;resize:vertical}
+.wa-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--line);background:var(--bg)}
+.btn.wa-go{background:#1f8f4e;color:#fff;text-decoration:none;display:inline-block}
 .msg{font-size:13px;color:var(--muted);text-align:right;margin-top:8px;min-height:1.2em}
 .err{color:#b3261e}
 .privacy{margin-top:18px;font-size:12px;color:var(--muted)}
@@ -305,6 +310,7 @@ var BZ = (function () {
       complemento: col('COMPLEMENTO', 39),
       cep: col('CEP', 33),
       vendedora: col('VENDEDORA', 43),
+      telefone: col('TELEFONE', 32),
       totalPagar: col('TOTAL A PAGAR', 21)
     };
     var map = {}, order = [];
@@ -347,6 +353,10 @@ var BZ = (function () {
       var cep = cepFmt(t[C.cep]); if (cep) end.push('CEP ' + cep);
       c.endereco = end.join(' - ');
       c.totalPlanilha = num(t[C.totalPagar]);
+      var tel = t[C.telefone]; if (tel == null || tel === '') { for (var q = 0; q < c.items.length; q++) {} }
+      tel = (typeof tel === 'number') ? String(Math.round(tel)) : norm(tel);
+      tel = tel.replace(/\D/g, ''); if (tel.length >= 10 && tel.length <= 11) tel = '55' + tel;
+      c.telefone = tel.length >= 12 ? tel : '';
       c.firstName = n.replace(/\s+\d{3,}\s*$/, '').split(' ')[0];
       c.fullName = n.replace(/\s+\d{3,}\s*$/, '');
       c.month = month;
@@ -681,12 +691,13 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     if(m&&m.v===teamVer) html+='<span id="shareMsg">Enviada'+(m.por?' por '+esc(m.por):'')+' em '+fmtWhen(m.em)+'</span> ';
     else html+='<span id="shareMsg">'+esc(state.shareMsg||'')+'</span> ';
     if(cfg.sheetUrl){
-      html+='<br><span>Atualiza sozinha pelo Google Sheets a cada hora</span> <button class="mini-drop" id="autoNow">Atualizar agora</button> <button class="mini-drop" id="cfgSheets">Trocar link</button>';
+      html+='<br><span>Atualiza sozinha pelo Google Sheets a cada hora · aba '+esc(abaAtual())+'</span> <button class="mini-drop" id="autoNow">Atualizar agora</button> <button class="mini-drop" id="cfgAba">Trocar aba</button> <button class="mini-drop" id="cfgSheets">Trocar link</button>';
     } else {
       html+='<button class="mini-drop" id="reload">Atualizar planilha</button> <button class="mini-drop" id="cfgSheets">Conectar Google Sheets</button>';
     }
     si.innerHTML=html;
     if($('autoNow')) $('autoNow').onclick=function(){autoCheck(true)};
+    if($('cfgAba')) $('cfgAba').onclick=trocarAba;
     $('cfgSheets').onclick=configSheets;
     if($('sheetSel')) $('sheetSel').onchange=function(){loadSheet(this.value)};
     if($('reload')) $('reload').onclick=function(){file.value='';file.click()};
@@ -704,6 +715,16 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     if(u&&/\/pub(\?|$)/.test(u)&&!/output=xlsx/.test(u)) u=u.replace(/output=[a-z]+/,'').replace(/[?&]+$/,'')+(u.indexOf('?')>-1?'&':'?')+'output=xlsx';
     if(!db){ cfg.sheetUrl=u; scheduleAuto(true); return; }
     db.doc('equipe/config').set({sheetUrl:u,por:myName(),em:Date.now()}).then(function(){ if(u) autoCheck(true) },function(e){ alert('Não consegui salvar ('+(e&&e.code||'erro')+').') });
+  }
+  function abaAtual(){
+    if(cfg.aba) return cfg.aba;
+    var mes=new Date().toLocaleString('pt-BR',{month:'long'}).toUpperCase();
+    return 'BR - '+mes;
+  }
+  function trocarAba(){
+    var u=prompt('Nome da aba da planilha (exatamente como aparece no Google Sheets). Deixe vazio para usar automaticamente a aba do mês atual ('+'BR - '+new Date().toLocaleString('pt-BR',{month:'long'}).toUpperCase()+').', cfg.aba||'');
+    if(u===null) return;
+    db.doc('equipe/config').set(Object.assign({},cfg,{aba:u.trim()})).then(function(){ autoCheck(true) },function(e){ alert('Não consegui salvar ('+(e&&e.code||'erro')+').') });
   }
   function watchConfig(){
     db.doc('equipe/config').onSnapshot(function(s){
@@ -732,14 +753,15 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     var cur0=state.sheet||(m&&m.aba)||'';
     var isScript=/script\.google\.com/.test(cfg.sheetUrl);
     var gid=(cfg.sheetUrl.match(/\/spreadsheets\/d\/(?!e\/)([A-Za-z0-9_-]+)/)||[])[1];
-    var url=gid?'https://docs.google.com/spreadsheets/d/'+gid+'/gviz/tq?tqx=out:csv&headers=0'+(cur0?'&sheet='+encodeURIComponent(cur0):'')+'&t='+Date.now():isScript?cfg.sheetUrl+(cfg.sheetUrl.indexOf('?')>-1?'&':'?')+'aba='+encodeURIComponent(cur0)+'&t='+Date.now():cfg.sheetUrl;
+    var abaG=abaAtual();
+    var url=gid?'https://docs.google.com/spreadsheets/d/'+gid+'/gviz/tq?tqx=out:csv&headers=0&sheet='+encodeURIComponent(abaG)+'&t='+Date.now():isScript?cfg.sheetUrl+(cfg.sheetUrl.indexOf('?')>-1?'&':'?')+'aba='+encodeURIComponent(cur0)+'&t='+Date.now():cfg.sheetUrl;
     fetch(url,{cache:'no-store',redirect:'follow'}).then(function(r){ if(!r.ok) throw new Error('erro '+r.status); return (isScript||gid)?r.text():r.arrayBuffer() })
       .then(function(buf){
         var wb;
         if(gid){
           if(/^\s*</.test(buf)||/google\.visualization/.test(buf.slice(0,300))) throw new Error('a planilha não está compartilhada como “Qualquer pessoa com o link”');
           var w2=XLSX.read(buf,{type:'string'});
-          var nm=cur0||'BR - '+(new Date().toLocaleString('pt-BR',{month:'long'})).toUpperCase();
+          var nm=abaG;
           var sh2={}; sh2[nm]=w2.Sheets[w2.SheetNames[0]];
           wb={SheetNames:[nm],Sheets:sh2};
         } else if(isScript){
@@ -765,8 +787,8 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
 
   // ---- planilha compartilhada com a equipe ----
   var teamVer=null, PART=110000;
-  function packClients(cl){ return cl.map(function(c){return {n:c.name,fn:c.fullName,f:c.firstName,l:c.liberada?1:0,s:c.statusText||'',e:c.entregue?1:0,fr:c.frete,ft:c.freteTipo||'',en:c.endereco||'',tp:c.totalPlanilha,m:c.month||'',vd:c.vendedora||'',it:c.items.map(function(i){return [i.name,i.value,i.conf,i.atraso?1:0]})}}) }
-  function unpackClients(arr){ return arr.map(function(o){return {name:o.n,fullName:o.fn,firstName:o.f,liberada:!!o.l,statusText:o.s,entregue:!!o.e,frete:o.fr||0,freteTipo:o.ft,endereco:o.en,totalPlanilha:o.tp,month:o.m,vendedora:o.vd,items:o.it.map(function(a){return {name:a[0],value:a[1],conf:a[2],atraso:!!a[3],include:((a[2]==='br'||a[2]==='ent')&&!/aniversariante|open\s*bag/i.test(a[0]))||!!a[3]}})}}) }
+  function packClients(cl){ return cl.map(function(c){return {n:c.name,fn:c.fullName,f:c.firstName,l:c.liberada?1:0,s:c.statusText||'',e:c.entregue?1:0,fr:c.frete,ft:c.freteTipo||'',en:c.endereco||'',tp:c.totalPlanilha,m:c.month||'',vd:c.vendedora||'',tl:c.telefone||'',it:c.items.map(function(i){return [i.name,i.value,i.conf,i.atraso?1:0]})}}) }
+  function unpackClients(arr){ return arr.map(function(o){return {name:o.n,fullName:o.fn,firstName:o.f,liberada:!!o.l,statusText:o.s,entregue:!!o.e,frete:o.fr||0,freteTipo:o.ft,endereco:o.en,totalPlanilha:o.tp,month:o.m,vendedora:o.vd,telefone:o.tl||'',items:o.it.map(function(a){return {name:a[0],value:a[1],conf:a[2],atraso:!!a[3],include:((a[2]==='br'||a[2]==='ent')&&!/aniversariante|open\s*bag/i.test(a[0]))||!!a[3]}})}}) }
   function shareSheet(){
     if(!db||local){ return }
     var json=JSON.stringify(packClients(state.clients)), ver=String(Date.now()), parts=[];
@@ -853,6 +875,10 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     var m=getMark(c);
     return (m&&m.pdf&&m.pdf.por)?'<span>Atendida por <b>'+esc(m.pdf.por)+'</b></span>':'';
   }
+  function waMsg(c){
+    return 'Olá, '+c.firstName+'! 😊\nSeu pedido já chegou e está disponível para entrega.\n\nVou te encaminhar um PDF com a lista dos produtos adquiridos e algumas orientações sobre a entrega.\nPeço, por gentileza, que confirme se o endereço informado no arquivo está correto. 🆘\n\nQualquer dúvida estou à disposição. 💞';
+  }
+  function waLink(c){ return 'https://wa.me/'+c.telefone+'?text='+encodeURIComponent($('waTxt').value) }
   function stCls(s){ return (s==='br'||s==='ent')?'ok':(s?'no':'') }
   function renderMarks(){
     var c=current(); if(!c||!$('marks')) return; var m=getMark(c)||{};
@@ -897,6 +923,8 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     }).join('')+'</div>'+
     '<div class="sum" id="sum"></div><div id="note"></div>'+
     '<div class="marks" id="marks"></div>'+
+    '<div class="wa"><div class="wa-h">MENSAGEM PRONTA PARA ENVIAR</div><textarea id="waTxt">'+esc(waMsg(c))+'</textarea>'+
+      '<div class="wa-b"><button class="btn ghost" id="waCopy">Copiar mensagem</button>'+(c.telefone?'<a class="btn wa-go" id="waGo" target="_blank" rel="noopener">Abrir no WhatsApp</a>':'')+'</div></div>'+
     '<div class="actions"><button class="btn ghost" id="bSent"></button><button class="btn ghost" id="bLink">Baixar como imagem</button><button class="btn primary" id="bPdf">Baixar PDF</button></div><div class="msg" id="msg"></div>';
     $('detail').innerHTML=html;
     $('detail').querySelectorAll('.it').forEach(function(row){
@@ -916,6 +944,13 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     $('fEnd').oninput=function(){e.endereco=this.value};
     $('bPdf').onclick=function(){makePdf(false)};
     $('bLink').onclick=function(){makePdf(true)};
+    $('waCopy').onclick=function(){
+      var tx=$('waTxt').value, b=this;
+      function done(){ b.textContent='✓ Copiada'; setTimeout(function(){b.textContent='Copiar mensagem'},1800) }
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done,function(){ $('waTxt').select(); document.execCommand('copy'); done() });
+      else { $('waTxt').select(); document.execCommand('copy'); done() }
+    };
+    if($('waGo')){ $('waGo').href=waLink(c); $('waTxt').oninput=function(){ $('waGo').href=waLink(c) }; }
     if(!(window.claude&&window.claude.use)) $('bLink').hidden=true;
     $('bSent').onclick=function(){
       if(isCobrada(c)){ if(confirm('Desfazer a marcação de cobrança de '+c.fullName+'?')) writeMark(c,{cobrada:null}); return }
