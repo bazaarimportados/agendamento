@@ -65,6 +65,10 @@ h1{margin:4px 0 0;font-size:clamp(24px,4vw,34px);font-weight:600;letter-spacing:
 .row .m{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .pill.sent{background:var(--ok-soft);color:var(--ok)}
+.pill.nf{background:#fde2e1;color:#a4161a}
+.nfbox{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fde2e1;color:#7a1014;font-size:14px;border:1px solid #f2b8b5}
+.nfbox span{font-size:12.5px;opacity:.85}
+.offbox{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
 .pill.pdf{background:var(--warn-soft);color:var(--warn)}
 .marks{margin-top:14px;display:grid;gap:6px}
 .mark{display:block;font-size:13px;padding:9px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
@@ -329,12 +333,15 @@ var BZ = (function () {
       var name = isTotal ? a.replace(/ total$/i, '').trim() : a;
       var c = get(name);
       var st = norm(row[C.status]); if (st) c.statuses.push(st);
+      if (!c.nf) { for (var q = 0; q < row.length; q++) { var tx = row[q]; if (typeof tx === 'string' && /nota\s*fiscal|emitir\s*(a\s*)?(nota|n\.?\s*f)|(^|[^a-z])nf-?e?([^a-z]|$)/i.test(tx) && !/^\s*notas\s/i.test(tx)) { c.nf = true; c.nfText = norm(tx).slice(0, 120); break; } } }
       if (isTotal) { c.total = row; continue; }
       var item = norm(row[C.item]);
       if (!item) continue;
       var conf = low(row[C.conf]);
       if (!c.vendedora && row[C.vendedora]) c.vendedora = norm(row[C.vendedora]);
       var obsJ = norm(row[9]);
+      if (/emitir\s*(a\s*)?(nota|n\.?\s*f)|nota\s*fiscal/i.test(item)) { c.nf = true; c.nfText = item; continue; }
+      if (conf === 'ofe' || conf === 'oferta' || conf === 'oferecer') conf = 'off';
       var chegou = conf === 'br' || conf === 'ent';
       var atraso = /atras|atraz/i.test(obsJ) && !/remanejad/i.test(obsJ) && !chegou && conf !== 'nok';
       c.items.push({ name: item, value: num(row[C.valor]), conf: conf, atraso: atraso, include: (chegou && !/aniversariante|open\s*bag/i.test(item)) || atraso });
@@ -373,7 +380,7 @@ var BZ = (function () {
   function totals(items, frete, creditoExtra) {
     var prod = 0, cred = 0;
     items.forEach(function (i) {
-      if (!i.include || i.atraso) return;
+      if (!i.include || i.atraso || i.conf === 'off') return;
       var v = i.value || 0;
       if (v < 0) cred += -v; else prod += v;
     });
@@ -523,7 +530,9 @@ var BZ = (function () {
     doc.addFont('M-Bold.ttf', 'Montserrat', 'bold');
 
     var items = opts.items.filter(function (i) { return i.include && !((i.value || 0) < 0); }).map(function (i) {
-      return i.atraso ? { name: i.name, value: null, obs: 'EM ATRASO' } : i;
+      if (i.atraso) return { name: i.name, value: null, obs: 'EM ATRASO' };
+      if (i.conf === 'off') return { name: i.name, value: i.value, obs: 'PRODUTO OFERECIDO' };
+      return i;
     });
     var t = totals(opts.items, opts.frete, opts.creditoExtra);
     var n = items.length;
@@ -800,8 +809,8 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
 
   // ---- planilha compartilhada com a equipe ----
   var teamVer=null, PART=110000;
-  function packClients(cl){ return cl.map(function(c){return {n:c.name,fn:c.fullName,f:c.firstName,l:c.liberada?1:0,s:c.statusText||'',e:c.entregue?1:0,fr:c.frete,ft:c.freteTipo||'',en:c.endereco||'',tp:c.totalPlanilha,m:c.month||'',vd:c.vendedora||'',tl:c.telefone||'',it:c.items.map(function(i){return [i.name,i.value,i.conf,i.atraso?1:0]})}}) }
-  function unpackClients(arr){ return arr.map(function(o){return {name:o.n,fullName:o.fn,firstName:o.f,liberada:!!o.l,statusText:o.s,entregue:!!o.e,frete:o.fr||0,freteTipo:o.ft,endereco:o.en,totalPlanilha:o.tp,month:o.m,vendedora:o.vd,telefone:o.tl||'',items:o.it.map(function(a){return {name:a[0],value:a[1],conf:a[2],atraso:!!a[3],include:((a[2]==='br'||a[2]==='ent')&&!/aniversariante|open\s*bag/i.test(a[0]))||!!a[3]}})}}) }
+  function packClients(cl){ return cl.map(function(c){return {n:c.name,fn:c.fullName,f:c.firstName,l:c.liberada?1:0,s:c.statusText||'',e:c.entregue?1:0,fr:c.frete,ft:c.freteTipo||'',en:c.endereco||'',tp:c.totalPlanilha,m:c.month||'',vd:c.vendedora||'',tl:c.telefone||'',nf:c.nf?(c.nfText||'1'):'',it:c.items.map(function(i){return [i.name,i.value,i.conf,i.atraso?1:0]})}}) }
+  function unpackClients(arr){ return arr.map(function(o){return {name:o.n,fullName:o.fn,firstName:o.f,liberada:!!o.l,statusText:o.s,entregue:!!o.e,frete:o.fr||0,freteTipo:o.ft,endereco:o.en,totalPlanilha:o.tp,month:o.m,vendedora:o.vd,telefone:o.tl||'',nf:!!o.nf,nfText:o.nf&&o.nf!=='1'?o.nf:'',items:o.it.map(function(a){return {name:a[0],value:a[1],conf:a[2],atraso:!!a[3],include:((a[2]==='br'||a[2]==='ent')&&!/aniversariante|open\s*bag/i.test(a[0]))||!!a[3]}})}}) }
   function shareSheet(){
     if(!db||local){ return }
     var json=JSON.stringify(packClients(state.clients)), ver=String(Date.now()), parts=[];
@@ -875,7 +884,7 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
       var inc=(e?e.items:c.items).filter(function(i){return i.include}).length;
       return '<button class="row" data-n="'+esc(c.name)+'"'+(state.sel===c.name?' aria-current="true"':'')+'>'+
         '<span class="n"><span>'+esc(c.name)+'</span>'+pillFor(c)+'</span>'+
-        '<span class="m"><span>'+inc+' de '+c.items.length+' itens</span><span>'+BZ.brl(t.total)+'</span>'+atendeu(c)+'</span></button>';
+        '<span class="m">'+(c.nf?'<span class="pill nf">Nota fiscal</span>':'')+'<span>'+inc+' de '+c.items.length+' itens</span><span>'+BZ.brl(t.total)+'</span>'+atendeu(c)+'</span></button>';
     }).join('');
   }
   function pillFor(c){
@@ -951,6 +960,8 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
   function renderDetail(){
     var c=current(); if(!c) return; var e=edit(c);
     var html='<h2>'+esc(c.fullName)+'</h2><div class="sub">'+esc(c.name)+(c.statusText?' · '+esc(c.statusText):'')+(c.entregue?' · ENTREGUE':'')+'</div>'+
+    (c.nf?'<div class="nfbox">🧾 <b>EMITIR NOTA FISCAL</b> para esta cliente antes da entrega.'+(c.nfText?'<br><span>Na planilha: “'+esc(c.nfText)+'”</span>':'')+'</div>':'')+
+    (e.items.some(function(i){return i.conf==='off'})?'<div class="offbox">Esta cliente tem produto para <b>oferecer</b>. Marque a caixinha do item para ele ir no PDF como “PRODUTO OFERECIDO” (não entra no total). Se ela aceitar, troque para ENT.</div>':'')+
     '<div class="grid2">'+
       '<label class="f">Mês do pedido<input id="fMonth" value="'+esc(e.month)+'"></label>'+
       '<label class="f">Frete'+(c.freteTipo?' ('+esc(c.freteTipo)+')':'')+'<input id="fFrete" inputmode="decimal" value="'+String(e.frete).replace('.',',')+'"></label>'+
@@ -960,7 +971,7 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     '<div class="items"><div class="items-h"><span>Itens</span><span id="cnt"></span></div>'+
     e.items.map(function(it,i){
       var st=it.atraso?'atraso':(it.conf||'');
-      var base=[['ent','ENT'],['br','BR'],['atraso','EM ATRASO'],['ok','OK'],['online','ONLINE'],['nok','NOK']];
+      var base=[['ent','ENT'],['br','BR'],['atraso','EM ATRASO'],['off','OFERECER'],['ok','OK'],['online','ONLINE'],['nok','NOK']];
       if(!base.some(function(o){return o[0]===st})) base.push([st,st?st.toUpperCase():'VAZIO']);
       var opts=base.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===st?' selected':'')+'>'+esc(o[1])+'</option>'}).join('');
       var v=it.value==null?'':it.value.toFixed(2).replace('.',',');
@@ -980,7 +991,7 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
       cb.onchange=function(){ it.include=cb.checked; row.classList.toggle('off',!cb.checked); refresh() };
       sel.onchange=function(){
         var s=sel.value; it.atraso=(s==='atraso'); if(!it.atraso) it.conf=s;
-        it.include=(s==='br'||s==='ent'||s==='atraso'); cb.checked=it.include; row.classList.toggle('off',!it.include);
+        it.include=(s==='br'||s==='ent'||s==='atraso'||(s==='off'&&cb.checked)); cb.checked=it.include; row.classList.toggle('off',!it.include);
         sel.className='st '+stCls(s); val.classList.toggle('muted',it.atraso); refresh();
       };
       var nm=row.querySelector('.nm'); nm.oninput=function(){ it.name=nm.value };
