@@ -901,6 +901,9 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
   function waMsg(c){
     return 'Olá, '+c.firstName+'! 😊\nSeu pedido já chegou e está disponível para entrega.\n\nVou te encaminhar um PDF com a lista dos produtos adquiridos e algumas orientações sobre a entrega.\nPeço, por gentileza, que confirme se o endereço informado no arquivo está correto. 🆘\n\nQualquer dúvida estou à disposição. 💞';
   }
+  var IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var WA_BASE=IS_MOBILE?'https://api.whatsapp.com/send?phone=':'https://web.whatsapp.com/send?phone=';
+  var WA_TARGET=IS_MOBILE?'_blank':'whatsappweb';
   function fmtTel(n){
     var d=String(n||'').replace(/\D/g,''); if(d.indexOf('55')===0&&d.length>=12) d=d.slice(2);
     if(d.length===11) return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);
@@ -908,10 +911,10 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     return d;
   }
   function telDigits(){ var d=($('telBox').value||'').replace(/\D/g,''); if(d.length===10||d.length===11) d='55'+d; return d.length>=12?d:'' }
-  function waLink(c){ return 'https://wa.me/'+telDigits()+'?text='+encodeURIComponent($('waTxt').value) }
+  function waLink(c){ return WA_BASE+telDigits()+'&text='+encodeURIComponent($('waTxt').value) }
   function syncWa(){
     var d=telDigits();
-    $('telGo').href=d?'https://wa.me/'+d:'#'; $('telGo').classList.toggle('off',!d);
+    $('telGo').href=d?WA_BASE+d:'#'; $('telGo').target=WA_TARGET; $('waGo').target=WA_TARGET; $('telGo').classList.toggle('off',!d);
     $('waGo').href=d?waLink():'#'; $('waGo').classList.toggle('off',!d);
   }
   function stCls(s){ return (s==='br'||s==='ent')?'ok':(s?'no':'') }
@@ -934,7 +937,7 @@ var ASSETS={bg:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAYEBAUEB
     try{ blob=BZ.buildPdf(window.jspdf.jsPDF,ASSETS,c,e).output('blob'); }
     catch(err){ msg.className='msg err'; msg.textContent='Erro ao gerar o PDF: '+(err.message||err); return; }
     // 1) abre o WhatsApp (precisa ser no mesmo toque, senão o celular bloqueia)
-    var w=window.open(waLink(),'_blank');
+    var w=window.open(waLink(),WA_TARGET);
     // 2) baixa o PDF
     try{ var u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},60000); }catch(x){}
     // 3) copia a mensagem (reserva)
