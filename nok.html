@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avisos de NOK · Bazaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3f1; --surface:#ffffff; --ink:#1d1214; --muted:#6f5f62; --line:#e6dcda;
+  --brand:#580b1d; --brand-ink:#ffffff; --brand-soft:#f3e6e8; --ok:#1f6b45; --ok-soft:#e3f1e9;
+  --wa:#1f8f4e; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#160e10; --surface:#211719; --ink:#f4ecec; --muted:#b9a9ab; --line:#3a2c2f;
+    --brand:#b8344f; --brand-ink:#ffffff; --brand-soft:#3a1a21; --ok:#7fd0a5; --ok-soft:#173226; --wa:#26a35b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#160e10; --surface:#211719; --ink:#f4ecec; --muted:#b9a9ab; --line:#3a2c2f;
+  --brand:#b8344f; --brand-ink:#ffffff; --brand-soft:#3a1a21; --ok:#7fd0a5; --ok-soft:#173226; --wa:#26a35b; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header{padding:8px 0 16px;border-bottom:2px solid var(--brand)}
+.brand{font-weight:700;letter-spacing:.32em;font-size:13px;color:var(--brand)}
+h1{margin:4px 0 0;font-size:clamp(24px,5vw,32px);font-weight:600}
+.status{margin-top:8px;font-size:13px;color:var(--muted)}
+.card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:700}
+.card p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:150px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.5;resize:vertical}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.wa{background:var(--wa);color:#fff;white-space:nowrap}
+.btn.small{padding:6px 10px;font-size:12px}
+.saved{font-size:12px;color:var(--ok)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.search{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-top:10px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--wa);width:0}
+.list{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cli{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.cli:first-child{border-top:0}
+.cli .info{flex:1;min-width:0}
+.cli .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli .tel{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cli.done{background:var(--ok-soft)}
+.cli.done .nm{color:var(--ok)}
+.tag{font-size:11.5px;font-weight:700;color:var(--ok)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.drop{display:block;margin-top:18px;border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--surface);font-size:14px;color:var(--muted)}
+.drop input{display:none}
+.drop b{color:var(--ink)}
+.artrow{display:flex;gap:14px;align-items:flex-start}
+.artrow img{width:110px;border-radius:8px;border:1px solid var(--line);flex:none}
+.artrow p{margin:0 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:9;max-width:92vw;text-align:center}
+.prods{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:var(--muted)}
+.prods li{margin:2px 0}
+.cli{align-items:flex-start}
+.tip{font-size:13px;color:var(--muted);margin-top:8px}
+.btn:focus-visible,.search:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">BAZAAR IMPORTADOS</div>
+    <h1>Avisos de NOK</h1>
+    <div class="status" id="status">Carregando…</div>
+  </header>
+
+  <section class="card">
+    <h2>Mensagem de aviso</h2>
+    <p>Use <b>[NOME]</b> para o primeiro nome da cliente e <b>[PRODUTOS]</b> onde entra a lista dos produtos que não vieram. A mensagem fica salva para toda a equipe.</p>
+    <textarea id="msg"></textarea>
+    <div class="row2"><button class="btn ghost small" id="saveMsg">Salvar mensagem</button><span class="saved" id="savedInfo"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Você é</h2>
+    <input id="me" class="search" placeholder="Seu nome" autocomplete="given-name" style="width:100%">
+    <div class="row2">
+      <button class="btn ghost small" id="reload">Atualizar da planilha</button>
+      <label class="btn ghost small" style="cursor:pointer">Carregar planilha do celular<input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden></label>
+    </div>
+    <p class="tip">Depois de avisar, escreva <b>AVISADA + seu nome</b> no nome do produto na planilha, como vocês já fazem. Aqui a cliente também fica marcada na hora para toda a equipe.</p>
+  </section>
+
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="Buscar cliente ou produto">
+    <label class="chk"><input type="checkbox" id="hideDone" checked> Só quem falta avisar</label>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="list" id="list"><div class="empty">Carregando NOKs da planilha…</div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function norm(v){return v==null?'':String(v).replace(/\s+/g,' ').trim()}
+  var DEFAULT_MSG="ATENÇÃO! ⚠️\n\nOi [NOME], tudo bem?\n\nPassando para avisar que, infelizmente, alguns itens que você escolheu não estarão disponíveis no seu próximo pedido:\n\nItens afetados:\n[PRODUTOS]\n\nMotivos possíveis:\n• Produto esgotado na loja,\n• Extravio,\n• Danificado,\n• Ou seguimos a ordem de fila de pedidos para garantir justiça.\n\nEsse aviso é automático, mas estamos à disposição para qualquer dúvida!\nPedimos desculpas pelo transtorno e agradecemos muito pela sua compreensão.\n\nMuito obrigada pela confiança!\nEquipe Bazaar Importados";
+
+  firebase.initializeApp({
+    apiKey: "AIzaSyBiJc3xwMYUyu000TMEriGRXRsx6S9pzCo",
+    authDomain: "agendamento-4e283.firebaseapp.com",
+    projectId: "agendamento-4e283",
+    storageBucket: "agendamento-4e283.firebasestorage.app",
+    messagingSenderId: "1074485928714",
+    appId: "1:1074485928714:web:cf8cd6007ec3c6949890f3"
+  });
+  var auth=firebase.auth(), db=firebase.firestore();
+  var IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var WA_BASE=IS_MOBILE?'https://api.whatsapp.com/send?phone=':'https://web.whatsapp.com/send?phone=';
+  var WA_TARGET=IS_MOBILE?'_blank':'whatsappweb';
+  var clients=[], done={}, cfg={};
+
+  try{ $('me').value=localStorage.getItem('bazaar-pedidos-nome')||'' }catch(e){}
+  $('me').addEventListener('change',function(){ try{localStorage.setItem('bazaar-pedidos-nome',$('me').value.trim())}catch(e){} });
+  function setStatus(s){ $('status').textContent=s }
+
+  function phone(v){
+    if(v==null||v==='') return '';
+    var d=(typeof v==='number')?String(Math.round(v)):String(v);
+    d=d.replace(/\D/g,'').replace(/^0+/,'');
+    if(d.indexOf('55')===0&&(d.length===12||d.length===13)) return d;
+    if(d.length===10||d.length===11) return '55'+d;
+    if(d.length>=12&&d.length<=13) return d; // número de outro país (ex.: Paraguai)
+    return '';
+  }
+  function fmtTel(n){ if(n.indexOf('55')!==0) return '+'+n; var d=n.slice(2); return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6) }
+  function abaAtual(){ return cfg.aba||('BR - '+new Date().toLocaleString('pt-BR',{month:'long'}).toUpperCase()) }
+
+  // ---------- leitura: NOK por cliente ----------
+  function readWorkbook(wb){
+    var target=abaAtual().trim().toUpperCase();
+    var names=wb.SheetNames.filter(function(n){return n.trim().toUpperCase()===target});
+    if(!names.length) names=wb.SheetNames.filter(function(n){return /^\s*BR\b/i.test(n)});
+    var map={}, order=[];
+    names.forEach(function(sn){
+      var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});
+      var h=-1; for(var i=0;i<Math.min(rows.length,30);i++){ if(rows[i]&&norm(rows[i][0]).toLowerCase()==='cliente'){h=i;break} }
+      if(h<0) return;
+      var head=rows[h].map(function(x){return norm(x).toUpperCase()});
+      var cItem=head.indexOf('ITEM'); if(cItem<0) cItem=7;
+      var cTel=head.findIndex(function(x){return /^TELEFONE|^CELULAR|^WHATS/.test(x)}); if(cTel<0) cTel=32;
+      for(var r=h+1;r<rows.length;r++){
+        var row=rows[r]; if(!row) continue;
+        var a=norm(row[0]); if(!a) continue;
+        var isTot=/ total$/i.test(a), name=a.replace(/ total$/i,'').trim();
+        if(!map[name]){ map[name]={name:name,full:name.replace(/\s+\d{3,}\s*$/,''),first:name.split(' ')[0],tel:'',itens:[],avisados:[]}; order.push(name); }
+        var c=map[name];
+        if(isTot){ c.tel=phone(row[cTel]); continue; }
+        if(norm(row[10]).toLowerCase()!=='nok') continue;
+        var it=norm(row[cItem]); if(!it) continue;
+        var m=it.match(/avisad[ao]\s+(pel[ao]\s+)?([A-Za-zÀ-ú]+)/i);
+        if(m||/avisad[ao]/i.test(norm(row[9]))) { c.avisados.push({item:it.replace(/avisad[ao]\s+(pel[ao]\s+)?[A-Za-zÀ-ú]+\s*/i,''),por:m?m[2]:''}); continue; }
+        c.itens.push(it);
+      }
+    });
+    return order.map(function(n){return map[n]}).filter(function(c){return c.itens.length});
+  }
+
+  function load(wb,src){
+    try{ clients=readWorkbook(wb); }catch(e){ setStatus('Não consegui ler a planilha.'); return; }
+    var nItens=clients.reduce(function(s,c){return s+c.itens.length},0);
+    setStatus(clients.length+' clientes com '+nItens+' produto(s) NOK ainda sem “AVISADA” · '+src);
+    renderList();
+  }
+  function fromSheets(){
+    var id=((cfg.sheetUrl||'').match(/\/spreadsheets\/d\/(?!e\/)([A-Za-z0-9_-]+)/)||[])[1];
+    if(!id){ setStatus('Planilha do Google não conectada. Toque em “Carregar planilha do celular”.'); renderList(); return; }
+    setStatus('Buscando NOKs no Google Sheets…');
+    fetch('https://docs.google.com/spreadsheets/d/'+id+'/export?format=xlsx&t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('erro '+r.status); return r.arrayBuffer() })
+      .then(function(b){ load(XLSX.read(new Uint8Array(b),{type:'array',cellFormula:false,cellHTML:false,cellText:false}),'aba '+abaAtual()) })
+      .catch(function(e){ setStatus('Não consegui buscar no Google Sheets ('+(e&&e.message||e)+'). Toque em “Carregar planilha do celular”.'); renderList(); });
+  }
+  $('reload').onclick=fromSheets;
+  $('file').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return; setStatus('Lendo '+f.name+'…');
+    var rd=new FileReader(); rd.onload=function(){ load(XLSX.read(new Uint8Array(rd.result),{type:'array',cellFormula:false,cellHTML:false,cellText:false}),f.name) }; rd.readAsArrayBuffer(f);
+  });
+
+  // ---------- mensagem ----------
+  $('saveMsg').onclick=function(){
+    db.doc('equipe/nok_msg').set({msg:$('msg').value,por:$('me').value.trim(),em:Date.now()})
+      .then(function(){ $('savedInfo').textContent='✓ Salva para a equipe'; setTimeout(function(){$('savedInfo').textContent=''},2500) },
+            function(e){ $('savedInfo').textContent='Erro ao salvar ('+(e&&e.code||'erro')+')' });
+  };
+  function msgFor(c){
+    var lista=c.itens.map(function(i){return '➡️ '+i}).join('\n');
+    return $('msg').value.replace(/\[NOME\]/gi,c.first).replace(/\[PRODUTOS?\]/gi,lista);
+  }
+
+  // ---------- lista ----------
+  function key(c){ return c.name }
+  function sig(c){ return c.itens.slice().sort().join('|') }
+  function isDone(c){ var d=done[key(c)]; return !!(d&&d.sig===sig(c)) }
+  function renderList(){
+    var q=$('q').value.trim().toLowerCase(), hide=$('hideDone').checked;
+    var n=clients.filter(isDone).length;
+    $('count').textContent=clients.length?(n+' de '+clients.length+' clientes avisadas'):'';
+    $('prog').style.width=clients.length?(n/clients.length*100)+'%':'0';
+    if(!clients.length){ $('list').innerHTML='<div class="empty">Nenhum NOK pendente de aviso. 🎉</div>'; return }
+    var arr=clients.filter(function(c){
+      if(hide&&isDone(c)) return false;
+      if(q&&(c.name+' '+c.itens.join(' ')).toLowerCase().indexOf(q)<0) return false;
+      return true;
+    });
+    if(!arr.length){ $('list').innerHTML='<div class="empty">'+(hide?'Todas as clientes com NOK já foram avisadas. 🎉':'Nenhuma cliente encontrada.')+'</div>'; return }
+    $('list').innerHTML=arr.map(function(c){
+      var d=isDone(c)?done[key(c)]:null;
+      return '<div class="cli'+(d?' done':'')+'" data-n="'+esc(c.name)+'"><div class="info"><div class="nm">'+esc(c.full)+'</div>'+
+        '<div class="tel">'+(c.tel?fmtTel(c.tel):'<b style="color:#b3261e">sem telefone na planilha</b>')+(d?' · <span class="tag">Avisada'+(d.por?' por '+esc(d.por):'')+'</span>':'')+'</div>'+
+        '<ul class="prods">'+c.itens.map(function(i){return '<li>'+esc(i)+'</li>'}).join('')+'</ul></div>'+
+        (c.tel?'<a class="btn wa" rel="noopener" href="#">'+(d?'Abrir de novo':'Avisar')+'</a>':'<button class="btn ghost small copy">Copiar msg</button>')+'</div>';
+    }).join('');
+  }
+  $('list').addEventListener('click',function(ev){
+    var el=ev.target.closest('a.btn, button.copy'); if(!el) return;
+    var c=clients.find(function(x){return x.name===el.closest('.cli').getAttribute('data-n')}); if(!c) return;
+    if(!$('me').value.trim()){ ev.preventDefault(); alert('Escreva seu nome em “Você é” antes de avisar.'); $('me').focus(); return; }
+    if(el.tagName==='A'){ el.target=WA_TARGET; el.href=WA_BASE+c.tel+'&text='+encodeURIComponent(msgFor(c)); }
+    else { try{ navigator.clipboard.writeText(msgFor(c)) }catch(e){}; el.textContent='✓ Copiada'; }
+    var val={por:$('me').value.trim(),em:Date.now(),sig:sig(c)};
+    done[key(c)]=val;
+    db.doc('equipe/nok_avisos').update(new firebase.firestore.FieldPath('lista',key(c)),val).catch(function(){
+      var o={lista:{}}; o.lista[key(c)]=val; return db.doc('equipe/nok_avisos').set(o,{merge:true});
+    });
+    setTimeout(renderList,400);
+  });
+  $('q').oninput=renderList; $('hideDone').onchange=renderList;
+
+  auth.onAuthStateChanged(function(u){
+    if(!u){ auth.signInAnonymously().catch(function(e){ setStatus('Não foi possível conectar ('+(e&&e.code||'erro')+').') }); return }
+    db.doc('equipe/config').get().then(function(s){ cfg=s.exists?s.data():{}; fromSheets() },function(){ fromSheets() });
+    db.doc('equipe/nok_msg').onSnapshot(function(s){ if(document.activeElement!==$('msg')) $('msg').value=(s.exists&&s.data().msg)||DEFAULT_MSG; renderList() });
+    db.doc('equipe/nok_avisos').onSnapshot(function(s){ done=(s.exists&&s.data().lista)||{}; renderList() });
+  });
+})();
+</script>
+</body>
+</html>
