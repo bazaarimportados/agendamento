@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convites · Bazaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3f1; --surface:#ffffff; --ink:#1d1214; --muted:#6f5f62; --line:#e6dcda;
+  --brand:#580b1d; --brand-ink:#ffffff; --brand-soft:#f3e6e8; --ok:#1f6b45; --ok-soft:#e3f1e9;
+  --wa:#1f8f4e; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#160e10; --surface:#211719; --ink:#f4ecec; --muted:#b9a9ab; --line:#3a2c2f;
+    --brand:#b8344f; --brand-ink:#ffffff; --brand-soft:#3a1a21; --ok:#7fd0a5; --ok-soft:#173226; --wa:#26a35b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#160e10; --surface:#211719; --ink:#f4ecec; --muted:#b9a9ab; --line:#3a2c2f;
+  --brand:#b8344f; --brand-ink:#ffffff; --brand-soft:#3a1a21; --ok:#7fd0a5; --ok-soft:#173226; --wa:#26a35b; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+header{padding:8px 0 16px;border-bottom:2px solid var(--brand)}
+.brand{font-weight:700;letter-spacing:.32em;font-size:13px;color:var(--brand)}
+h1{margin:4px 0 0;font-size:clamp(24px,5vw,32px);font-weight:600}
+.status{margin-top:8px;font-size:13px;color:var(--muted)}
+.card{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:700}
+.card p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+textarea{width:100%;min-height:150px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px;line-height:1.5;resize:vertical}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.primary{background:var(--brand);color:var(--brand-ink)}
+.btn.wa{background:var(--wa);color:#fff;white-space:nowrap}
+.btn.small{padding:6px 10px;font-size:12px}
+.saved{font-size:12px;color:var(--ok)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.search{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.count{font-size:13px;color:var(--muted);margin-top:10px}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.progress i{display:block;height:100%;background:var(--wa);width:0}
+.list{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cli{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.cli:first-child{border-top:0}
+.cli .info{flex:1;min-width:0}
+.cli .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli .tel{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cli.done{background:var(--ok-soft)}
+.cli.done .nm{color:var(--ok)}
+.tag{font-size:11.5px;font-weight:700;color:var(--ok)}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px}
+.drop{display:block;margin-top:18px;border:2px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;cursor:pointer;background:var(--surface);font-size:14px;color:var(--muted)}
+.drop input{display:none}
+.drop b{color:var(--ink)}
+.tip{font-size:13px;color:var(--muted);margin-top:8px}
+.btn:focus-visible,.search:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">BAZAAR IMPORTADOS</div>
+    <h1>Convite para clientes</h1>
+    <div class="status" id="status">Carregando…</div>
+  </header>
+
+  <section class="card">
+    <h2>Mensagem do convite</h2>
+    <p>Use <b>[NOME]</b> onde entra o primeiro nome da cliente. A mensagem fica salva para toda a equipe.</p>
+    <textarea id="msg"></textarea>
+    <div class="row2"><button class="btn ghost small" id="saveMsg">Salvar mensagem</button><span class="saved" id="savedInfo"></span></div>
+    <p class="tip">📷 A foto do convite precisa estar salva na galeria do celular. Ao abrir a conversa, toque no <b>+</b> (ou 📎), escolha a foto e envie junto.</p>
+  </section>
+
+  <section class="card">
+    <h2>Você é</h2>
+    <input id="me" class="search" placeholder="Seu nome" autocomplete="given-name" style="width:100%">
+    <div class="row2">
+      <button class="btn ghost small" id="newEvent">Começar novo convite (zerar enviados)</button>
+      <label class="btn ghost small" style="cursor:pointer">Carregar planilha do celular<input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden></label>
+    </div>
+  </section>
+
+  <div class="bar">
+    <input class="search" id="q" type="search" placeholder="Buscar cliente ou número">
+    <label class="chk"><input type="checkbox" id="hideDone" checked> Só quem falta</label>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="progress"><i id="prog"></i></div>
+  <div class="list" id="list"><div class="empty">Carregando clientes da planilha…</div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function norm(v){return v==null?'':String(v).replace(/\s+/g,' ').trim()}
+  var DEFAULT_MSG="Olá, [NOME]! 😊\n\nEstamos muito felizes em recebê-la no evento mais aguardado do ano: o nosso Bazaar Pop-Up, uma experiência exclusiva pensada com todo cuidado para você.\n\n📅 Data: 12 e 13 de dezembro\n📍 Endereço: Rua Comendador Araújo, 906 – Batel\n⏰ Horário: 11h às 19h\n\nAguardamos você com muito carinho para viver essa experiência especial conosco.\nSerá um prazer recebê-la no nosso Bazaar Pop-Up. Tudo foi preparado para que você aproveite cada detalhe. 🥂✨\n\nA solidariedade também faz parte do nosso encontro: convidamos você a levar 1kg de alimento não perecível, que será destinado a instituições de caridade. Cada doação garante um cupom extra para participar dos nossos sorteios exclusivos. ❤️\n\nQualquer dúvida, estamos à disposição!";
+
+  firebase.initializeApp({
+    apiKey: "AIzaSyBiJc3xwMYUyu000TMEriGRXRsx6S9pzCo",
+    authDomain: "agendamento-4e283.firebaseapp.com",
+    projectId: "agendamento-4e283",
+    storageBucket: "agendamento-4e283.firebasestorage.app",
+    messagingSenderId: "1074485928714",
+    appId: "1:1074485928714:web:cf8cd6007ec3c6949890f3"
+  });
+  var auth=firebase.auth(), db=firebase.firestore();
+  var clients=[], sent={}, conv={}, sheetUrl='';
+
+  try{ $('me').value=localStorage.getItem('bazaar-pedidos-nome')||'' }catch(e){}
+  $('me').addEventListener('change',function(){ try{localStorage.setItem('bazaar-pedidos-nome',$('me').value.trim())}catch(e){} });
+
+  function setStatus(s){ $('status').textContent=s }
+
+  // ---------- telefones ----------
+  function phone(v){
+    if(v==null||v==='') return '';
+    var d=(typeof v==='number')?String(Math.round(v)):String(v);
+    d=d.replace(/\D/g,'');
+    if(d.indexOf('55')===0&&(d.length===12||d.length===13)) d=d.slice(2);
+    if(d.length===10||d.length===11) return '55'+d;
+    return '';
+  }
+  function fmtTel(n){ var d=n.slice(2); return d.length===11?'('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7):'('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6) }
+
+  // ---------- leitura da planilha (todas as abas) ----------
+  function readWorkbook(wb){
+    var map={};
+    wb.SheetNames.forEach(function(sn){
+      var rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null,blankrows:false});
+      var h=-1; for(var i=0;i<Math.min(rows.length,30);i++){ if(rows[i]&&norm(rows[i][0]).toLowerCase()==='cliente'){h=i;break} }
+      if(h<0) return;
+      var head=rows[h].map(function(x){return norm(x).toUpperCase()});
+      var ct=head.findIndex(function(x){return /^TELEFONE|^CELULAR|^WHATS/.test(x)});
+      if(ct<0) return;
+      for(var r=h+1;r<rows.length;r++){
+        var row=rows[r]; if(!row) continue;
+        var a=norm(row[0]); if(!a) continue;
+        var tel=phone(row[ct]); if(!tel) continue;
+        var name=a.replace(/ total$/i,'').trim();
+        if(!map[tel]) map[tel]={tel:tel,name:name.replace(/\s+\d{3,}\s*$/,''),first:name.split(' ')[0]};
+      }
+    });
+    return Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){return a.name.localeCompare(b.name,'pt-BR')});
+  }
+
+  function fromSheets(){
+    var id=(sheetUrl.match(/\/spreadsheets\/d\/(?!e\/)([A-Za-z0-9_-]+)/)||[])[1];
+    if(!id){ setStatus('Planilha do Google não conectada. Toque em “Carregar planilha do celular”.'); renderList(); return; }
+    setStatus('Buscando clientes no Google Sheets (todas as abas)…');
+    fetch('https://docs.google.com/spreadsheets/d/'+id+'/export?format=xlsx&t='+Date.now(),{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('erro '+r.status); return r.arrayBuffer() })
+      .then(function(b){
+        clients=readWorkbook(XLSX.read(new Uint8Array(b),{type:'array',cellFormula:false,cellHTML:false,cellText:false}));
+        setStatus(clients.length+' clientes com telefone, de todas as abas da planilha (sem repetir).');
+        renderList();
+      })
+      .catch(function(e){
+        setStatus('Não consegui buscar no Google Sheets ('+(e&&e.message||e)+'). Toque em “Carregar planilha do celular”.');
+        renderList();
+      });
+  }
+
+  $('file').addEventListener('change',function(){
+    var f=this.files[0]; if(!f) return;
+    setStatus('Lendo '+f.name+'…');
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        clients=readWorkbook(XLSX.read(new Uint8Array(rd.result),{type:'array',cellFormula:false,cellHTML:false,cellText:false}));
+        setStatus(clients.length+' clientes com telefone em '+f.name+'.');
+      }catch(e){ setStatus('Não consegui ler esse arquivo.') }
+      renderList();
+    };
+    rd.readAsArrayBuffer(f);
+  });
+
+  // ---------- mensagem compartilhada ----------
+  $('saveMsg').onclick=function(){
+    db.doc('equipe/convite').set({msg:$('msg').value,evento:conv.evento||String(Date.now()),por:$('me').value.trim(),em:Date.now()},{merge:true})
+      .then(function(){ $('savedInfo').textContent='✓ Salva para a equipe' ; setTimeout(function(){$('savedInfo').textContent=''},2500) },
+            function(e){ $('savedInfo').textContent='Erro ao salvar ('+(e&&e.code||'erro')+')' });
+  };
+  $('newEvent').onclick=function(){
+    if(!confirm('Começar um novo convite? A marcação de “enviado” de todas as clientes será zerada.')) return;
+    var ev=String(Date.now());
+    db.doc('equipe/convite').set({evento:ev,msg:$('msg').value},{merge:true});
+    db.doc('equipe/convite_envios').set({evento:ev,lista:{}});
+  };
+
+  // ---------- lista ----------
+  function msgFor(c){ return $('msg').value.replace(/\[NOME\]/gi,c.first) }
+  function renderList(){
+    var q=$('q').value.trim().toLowerCase(), qd=q.replace(/\D/g,''), hide=$('hideDone').checked;
+    var done=clients.filter(function(c){return sent[c.tel]}).length;
+    $('count').textContent=clients.length?(done+' de '+clients.length+' convites enviados'):'';
+    $('prog').style.width=clients.length?(done/clients.length*100)+'%':'0';
+    var arr=clients.filter(function(c){
+      if(hide&&sent[c.tel]) return false;
+      if(q&&c.name.toLowerCase().indexOf(q)<0&&!(qd&&c.tel.indexOf(qd)>-1)) return false;
+      return true;
+    });
+    if(!clients.length){ $('list').innerHTML='<div class="empty">Nenhuma cliente carregada ainda.</div>'; return }
+    if(!arr.length){ $('list').innerHTML='<div class="empty">'+(hide?'Todas as clientes já receberam o convite. 🎉':'Nenhuma cliente encontrada.')+'</div>'; return }
+    $('list').innerHTML=arr.slice(0,400).map(function(c){
+      var s=sent[c.tel];
+      return '<div class="cli'+(s?' done':'')+'" data-t="'+c.tel+'"><div class="info"><div class="nm">'+esc(c.name)+'</div><div class="tel">'+fmtTel(c.tel)+
+        (s?' · <span class="tag">Enviado'+(s.por?' por '+esc(s.por):'')+'</span>':'')+'</div></div>'+
+        '<a class="btn wa" target="_blank" rel="noopener" href="#">'+(s?'Abrir de novo':'Enviar')+'</a></div>';
+    }).join('')+(arr.length>400?'<div class="empty">Mostrando 400 de '+arr.length+'. Use a busca ou continue enviando.</div>':'');
+  }
+  $('list').addEventListener('click',function(ev){
+    var a=ev.target.closest('a.btn'); if(!a) return;
+    var tel=a.closest('.cli').getAttribute('data-t');
+    var c=clients.find(function(x){return x.tel===tel}); if(!c) return;
+    a.href='https://wa.me/'+tel+'?text='+encodeURIComponent(msgFor(c));
+    sent[tel]={por:$('me').value.trim(),em:Date.now()};
+    db.doc('equipe/convite_envios').update(new firebase.firestore.FieldPath('lista',tel),sent[tel]).catch(function(){
+      var o={lista:{}}; o.lista[tel]=sent[tel]; return db.doc('equipe/convite_envios').set(o,{merge:true});
+    });
+    setTimeout(renderList,400);
+  });
+  $('q').oninput=renderList; $('hideDone').onchange=renderList;
+
+  // ---------- conexão ----------
+  auth.onAuthStateChanged(function(u){
+    if(!u){ auth.signInAnonymously().catch(function(e){ setStatus('Não foi possível conectar ('+(e&&e.code||'erro')+').') }); return }
+    db.doc('equipe/config').get().then(function(s){ sheetUrl=(s.exists&&s.data().sheetUrl)||''; fromSheets() }, function(){ fromSheets() });
+    db.doc('equipe/convite').onSnapshot(function(s){
+      conv=s.exists?s.data():{};
+      if(document.activeElement!==$('msg')) $('msg').value=conv.msg||DEFAULT_MSG;
+    });
+    db.doc('equipe/convite_envios').onSnapshot(function(s){ sent=(s.exists&&s.data().lista)||{}; renderList() });
+  });
+})();
+</script>
+</body>
+</html>
